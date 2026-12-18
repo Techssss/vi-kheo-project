@@ -36,5 +36,26 @@
 | Tương thích màn hình Android nhỏ (360 x 800 px) | **Đạt (kiểm tĩnh + JSDOM)** | Soát toàn app ở `docs/design/ui-review-full-app.md`; sửa 9 lỗi tràn/chữ cứng ở PR #30 |
 | Hoạt động 100% Offline, không đăng nhập | **Đạt** | Toàn bộ dữ liệu qua `expo-sqlite`; không phụ thuộc API mạng |
 | Thời gian ghi 1 khoản chi < 5 giây, <= 3 thao tác | **Đạt (luồng thiết kế); Cần bổ sung (đo bấm giờ trên APK cuối)** | Đã xác nhận luồng 3 chạm (`Fab` -> `NumericKeypad` -> `Lưu`); cần ghi số đo trên máy thật ở UAT |
-| Chế độ tối (Dark Mode) & tương phản WCAG AA | **Đạt (test tự động)** | Phủ test `us26-screen-qa-test.jsx`; cần chụp màn hình trên máy Android thật |
+| Chế độ tối (Dark Mode) & tương phản WCAG AA | **Đạt kiểm thử tự động. Đã kiểm tra chuyển màu trên máy thật.** | Xem 6 cặp ảnh ở mục 4.1. Chưa đo tỷ lệ tương phản trên thiết bị. |
 | Kiểm chứng cài APK thực tế & nâng cấp giữ dữ liệu | **Sprint 2: Đạt (01/12/2026) · Bản cuối sau PR #32 + US27 + UI Redesign: Cần bổ sung** | Cần chạy `eas build -p android --profile preview` bản cuối và điền bảng UAT (`docs/evidence/trial/uat-report-template.md`) |
+
+### 4.1. Kiểm tra Dark Mode trên Android thật (US26 · AC3)
+
+Samsung Galaxy A31 (SM-A315G), Android 12, màn hình 1080 × 2400 px, chiều rộng 411 dp, cỡ chữ hệ thống 150%.
+
+**Bản thử nghiệm** — Ví Khéo QA 1.0.0 (`com.vikheo.app.qa`, commit `fb89ea6`). Bản QA và [bản Expo của nhóm](https://expo.dev/accounts/tienzzy/projects/vi-kheo/builds/b7f840d8-a9d9-4906-acb7-960da9e6732e) có tệp `assets/index.android.bundle` giống nhau từng byte. Các ảnh dưới đây được chụp trên bản QA.
+
+**Cách kiểm tra** — Khi Android đang ở chế độ tối, mở Cài đặt → Giao diện → Hệ thống và chụp từng màn. Chọn Sáng trong ứng dụng, chụp lại cùng dữ liệu, rồi chuyển về Hệ thống. Ứng dụng trở lại giao diện tối.
+
+| Màn hình | Sáng | Tối theo hệ thống | Kết quả quan sát |
+| :--- | :---: | :---: | :--- |
+| Trang chủ | [Sáng](../evidence/dark-mode/01-trang-chu-sang.png) | [Tối](../evidence/dark-mode/01-trang-chu-toi.png) | Thẻ hạn mức hiển thị 137.000đ còn được tiêu hôm nay ở cả hai chế độ. |
+| Ghi khoản chi | [Sáng](../evidence/dark-mode/02-ghi-chi-sang.png) | [Tối](../evidence/dark-mode/02-ghi-chi-toi.png) | Ô nhập hiển thị 35.000đ. Danh mục Ăn uống được tô sáng ở cả hai chế độ. |
+| Báo cáo tháng | [Sáng](../evidence/dark-mode/03-bao-cao-sang.png) | [Tối](../evidence/dark-mode/03-bao-cao-toi.png) | Tổng chi 77.000đ, 3 khoản. Nền biểu đồ cột và màu chữ thay đổi theo giao diện. |
+| Biểu đồ theo danh mục | [Sáng](../evidence/dark-mode/04-bieu-do-sang.png) | [Tối](../evidence/dark-mode/04-bieu-do-toi.png) | Tổng chi ở tâm vòng tròn là 77.000đ. Ba danh mục giữ nguyên màu và tỷ trọng. |
+| Ngân sách | [Sáng](../evidence/dark-mode/05-ngan-sach-sang.png) | [Tối](../evidence/dark-mode/05-ngan-sach-toi.png) | Ngân sách 3.000.000đ. Thanh phân bổ hiển thị đã chi 3% và còn lại 97%. |
+| Cài đặt | [Sáng](../evidence/dark-mode/06-cai-dat-sang.png) | [Tối](../evidence/dark-mode/06-cai-dat-toi.png) | Mục Giao diện đánh dấu đúng lựa chọn Sáng hoặc Hệ thống. |
+
+**Lưu ý về bố cục** — Ở cỡ chữ 150%, nút “+ Ghi khoản chi” che một phần liên kết “Xem các ngày trước” trên Trang chủ. Thanh điều hướng Android chồng lên thanh tab dưới ở cả hai chế độ. Cần kiểm tra lại bố cục trên màn rộng 360 dp.
+
+**Phạm vi kết luận** — Đã xác nhận chuyển màu giữa Sáng và Hệ thống khi Android đang ở chế độ tối. Chưa thử chọn trực tiếp Tối khi Android đang ở chế độ sáng. Ảnh chụp không đủ để kết luận đạt WCAG AA. Các kiểm thử tự động liên quan nằm trong [us26-screen-qa-test.jsx](../../__tests__/us26-screen-qa-test.jsx) và [ui-redesign-qa-test.ts](../../__tests__/ui-redesign-qa-test.ts).
